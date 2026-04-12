@@ -53,7 +53,34 @@ const Sellers = () => {
       })
       .catch((err) => {
         setErrors(err.message);
-        setUsers(users);
+        setUsers(users); // incase the user post fails, we do not want to show the error User so, just set the prev users to display
+      });
+  };
+
+  const deleteUser = (id) => {
+    setUsers(users.filter((u) => u.id !== id));
+    axios
+      .delete("https://jsonplaceholder.typicode.com/users/${id}")
+      .catch((err) => {
+        setErrors(err.message);
+        setUsers(users); // incase the user post fails, we do not want to show the error User so, just set the prev users to display
+      });
+  };
+
+  const UpdateUser = (user) => {
+    const updateUser = {
+      ...user,
+      name: user.name + " Updated",
+    };
+    setUsers(users.map((u) => (u.id === user.id ? updateUser : u)));
+    axios
+      .patch(
+        "https://jsonplaceholder.typicode.com/users/${user.id}",
+        updateUser,
+      )
+      .catch((err) => {
+        setErrors(err.message);
+        setUsers(users); // incase the user post fails, we do not want to show the error User so, just set the prev users to display
       });
   };
   return (
@@ -68,9 +95,38 @@ const Sellers = () => {
       <button onClick={addUser}>Add User</button>
       {isLoading && <Loader />}
       {errors && <em>{errors}</em>}
-      {users.map((user) => {
-        <p key={user.id}>{user.name}</p>;
-      })}
+      <table>
+        <tbody>
+          {users.map((user) => {
+            <tr key={user.id}>
+              <td>
+                {""}
+                <p key={user.id}>{user.name}</p>;
+              </td>
+              <td>
+                <button
+                  onClick={() => {
+                    deleteUser(user.id);
+                  }}
+                >
+                  {" "}
+                  Delete{" "}
+                </button>
+              </td>
+              <td>
+                <button
+                  onClick={() => {
+                    UpdateUser(user.id);
+                  }}
+                >
+                  {" "}
+                  Update{" "}
+                </button>
+              </td>
+            </tr>;
+          })}
+        </tbody>
+      </table>
     </>
   );
 };
